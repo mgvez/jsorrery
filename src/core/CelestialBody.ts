@@ -66,8 +66,7 @@ class CelestialBody {
 
 	setPositionFromJD(jd: number, isDbg?: boolean) {
 		this.currentJD = jd;
-		// NOTE: when neither flag is true this passes `undefined`, so calculatePosition() falls back to its default
-		// (maximum precision). This is how jsOrrery has always behaved; it is kept as is so that positions don't change.
+		//precise (slow) positions only when looking from a body, or when the scenario forces it
 		const precision = this.maxPrecision || this.forceMaxPrecision;
 		this.position = this.isCentral ? new Vector3() : this.orbitalElements.calculatePosition(jd, precision, isDbg);
 
@@ -134,6 +133,8 @@ class CelestialBody {
 	isFuture indicate if we want the elements for future orbit or for passed orbit (it changes for perturbed orbits)
 	*/
 	getOrbitVertices(isFuture?: boolean) {
+		//the central body is the origin of the scene: it has no orbit to draw (e.g. the Earth in the Earth-Moon scenarios)
+		if (this.isCentral) return null;
 		const startTime = this.currentJD;
 		const elements = this.orbitalElements.calculateElements(startTime);
 		const period = this.orbitalElements.calculatePeriod(elements);

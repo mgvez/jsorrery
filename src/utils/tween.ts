@@ -6,7 +6,8 @@
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const nextFrame = (cb: () => void) => (typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame(cb) : setTimeout(cb, 16));
 
-const active = new Map<object, Map<string, number>>();
+//weak, so that a tweened object (e.g. a body of a scenario that was replaced) can be garbage collected
+const active = new WeakMap<object, Map<string, number>>();
 
 function easeSineInOut(t: number) {
 	return -(Math.cos(Math.PI * t) - 1) / 2;

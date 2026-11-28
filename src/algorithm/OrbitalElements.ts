@@ -136,9 +136,9 @@ export default class OrbitalElements {
 	}
 
 	/**
-	 Position (m) at a given julian date. Uses the precise position calculator if the body has one, unless maxPrecision is false.
+	 Position (m) at a given julian date. Uses the precise position calculator (VSOP87, ELP2000) only when maxPrecision is true, as it is very slow.
 	 */
-	calculatePosition(jd: number, maxPrecision: boolean | undefined = true, isDbg = false) {
+	calculatePosition(jd: number, maxPrecision = false, isDbg = false) {
 		if (!this.orbitalElements) return new Vector3(0, 0, 0);
 		//position calculators are very slow, we use them only when requested
 		if (this.positionCalculator && maxPrecision) {

@@ -6,6 +6,7 @@ import CameraManager from './CameraManager';
 import OrbitLinesManager from './lines/OrbitLinesManager';
 import TracerManager from './lines/TracerManager';
 import * as DebugPoint from './utils/DebugPoint';
+import { disposeObjects } from './utils/dispose';
 import * as Dimensions from './Dimensions';
 import Screenshot from './Screenshot';
 import Sun, { ExternalSun } from './Sun';
@@ -230,5 +231,12 @@ export default class JSOrreryScene {
 		this.tracerManager.kill();
 		this.labels.kill();
 		this.domEl.remove();
+
+		//free the GPU resources of this scenario, including the lines that are not currently shown (hence not in the scene)
+		const detachedLines = this.orbitLinesManager.orbits.flatMap(orbit => [orbit.orbitLine?.getDisplayObject(), orbit.eclipticLine?.getDisplayObject()]);
+		disposeObjects([this.root, ...detachedLines]);
+		this.root.clear();
+		//the renderer is shared: drop its references to this scene's objects
+		getRenderer().renderLists.dispose();
 	}
 }

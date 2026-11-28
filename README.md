@@ -8,6 +8,8 @@ See the project live at [orrery.com] (http://orrery.com). Thanks to [@neave] (ht
 
 Run `npm run build` to produce the app in the `dist` directory; its content can be served from any path (e.g. GitHub Pages). `index.html` shows how jsOrrery is placed in a page: it loads the VSOP87 / ELP2000 data scripts, then the app, which renders in `<div id="root">`.
 
+The Near Earth Objects scenario loads its data from Nasa's NeoWs API when it is selected. Set `VITE_NASA_API_KEY` at build time (e.g. `VITE_NASA_API_KEY=xxxx npm run build`) to a free key from [api.nasa.gov](https://api.nasa.gov): without it, `DEMO_KEY` is used, which allows only a few requests per hour (the scenario makes up to 11). Alternatively, set `VITE_NEO_PROXY` to the URL of a server-side proxy that keeps the key private (ending with `/`, serving `feed-<date>` and `neo-<id>`).
+
 ## Options
 
 The initial view can be set in the query string (this is what the share link does), for example `?scenario=InnerSolarSystem&date=2017-08-21T18:25:00.000Z&lookFrom=earth&lookAt=moon&geoloc=36.9664,-87.6709&fov=2.5&cx=0&cy=0&cz=0`.

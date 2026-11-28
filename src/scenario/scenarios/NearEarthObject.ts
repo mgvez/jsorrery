@@ -43,8 +43,25 @@ const baseNEO = {
 const N_TO_SHOW = 10;
 const MIN_DIST = 0.1;
 
-//the feed is fetched through a proxy that caches Nasa's API responses
-const FEED_URL = 'https://mvezina.com/jsorrery/feed-';
+/*
+ Source of the data. By default, Nasa's NeoWs API is called directly, with the key given at build time in
+ VITE_NASA_API_KEY (a free key from https://api.nasa.gov allows 1000 requests per hour; DEMO_KEY only allows a few,
+ and this scenario makes up to 11 requests). If VITE_NEO_PROXY is set (e.g. https://example.com/jsorrery/), the feed is
+ fetched through that proxy instead (api-nasa/api.php), which keeps the key on the server and caches the responses.
+ */
+const NEO_PROXY: string | undefined = import.meta.env.VITE_NEO_PROXY;
+const NASA_API_KEY: string = import.meta.env.VITE_NASA_API_KEY || 'DEMO_KEY';
+const NASA_API = 'https://api.nasa.gov/neo/rest/v1/';
+
+function getFeedUrl(startDate: string) {
+	if (NEO_PROXY) return `${NEO_PROXY}feed-${startDate}`;
+	return `${NASA_API}feed?start_date=${startDate}&api_key=${encodeURIComponent(NASA_API_KEY)}`;
+}
+
+//Nasa's links are in plain http (blocked on https pages) and contain the key when called directly
+function getNeoUrl(selfLink: string) {
+	return selfLink.replace(/^http:\/\//, 'https://');
+}
 
 function fetchJSON<T>(url: string): Promise<T> {
 	return fetch(url).then(response => {
@@ -83,7 +100,7 @@ function onListLoaded(res: NeoFeed) {
 }
 
 function loadNeo(neoData: NeoLink) {
-	return fetchJSON<NeoObject>(neoData.url).then(onObjectLoaded);
+	return fetchJSON<NeoObject>(getNeoUrl(neoData.url)).then(onObjectLoaded);
 }
 
 function onObjectLoaded(res: NeoObject): BodyDefinition {
@@ -118,7 +135,7 @@ const cnf: ScenarioDefinition = {
 		if (scenarioReady) return scenarioReady;
 
 		const feedDate = (new Date(new Date().getTime() + 24 * 60 * 60 * 1000)).toISOString().substring(0, 10);
-		scenarioReady = fetchJSON<NeoFeed>(`${FEED_URL}${feedDate}`).then(onListLoaded).then(neos => {
+		scenarioReady = fetchJSON<NeoFeed>(getFeedUrl(feedDate)).then(onListLoaded).then(neos => {
 			cnf.bodies = Object.assign(cnf.bodies || {}, neos);
 		}).catch((error: unknown) => {
 			//allow a new attempt
